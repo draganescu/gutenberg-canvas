@@ -4,6 +4,7 @@ import { registerCoreBlocks } from '@wordpress/block-library';
 import App from './App';
 import './styles/canvas.css';
 import './styles/chat.css';
+import './styles/export.css';
 
 registerCoreBlocks();
 

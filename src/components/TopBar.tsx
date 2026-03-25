@@ -1,9 +1,15 @@
 import { useCanvasStore } from '../store/canvas-store';
 
-export function TopBar() {
-    const { canvas, viewport, setCanvasName, setViewport } = useCanvasStore();
+interface TopBarProps {
+    onExport: () => void;
+}
+
+export function TopBar({ onExport }: TopBarProps) {
+    const { canvas, viewport, artboards, setCanvasName, setViewport } =
+        useCanvasStore();
 
     const zoomPercent = Math.round(viewport.zoom * 100);
+    const hasArtboards = artboards.length > 0;
 
     const handleZoom = (delta: number) => {
         const newZoom = Math.min(2, Math.max(0.25, viewport.zoom + delta));
@@ -28,7 +34,12 @@ export function TopBar() {
                 />
             </div>
             <div className="top-bar-right">
-                <button className="collect-button" disabled>
+                <button
+                    className="collect-button"
+                    disabled={!hasArtboards}
+                    onClick={onExport}
+                    style={hasArtboards ? { opacity: 1, pointerEvents: 'auto' } : undefined}
+                >
                     + Collect to Theme
                 </button>
                 <div className="zoom-controls">
