@@ -202,7 +202,7 @@ export function apiMiddleware(): Connect.NextHandleFunction {
                             });
                             break;
                         }
-                        case 'update_theme_settings': {
+                        case 'update_theme_json': {
                             result = { success: true };
                             sendEvent('tool_call', {
                                 id: toolUse.id,

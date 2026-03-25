@@ -223,10 +223,8 @@ function executeToolCall(
             store.removeArtboard(input.artboardId as string);
             break;
         }
-        case 'update_theme_settings': {
-            store.setThemeSettings(
-                input as { name?: string; colors?: never; fontFamilies?: never }
-            );
+        case 'update_theme_json': {
+            store.updateThemeJson(input);
             break;
         }
     }

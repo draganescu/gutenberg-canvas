@@ -11,6 +11,70 @@ export interface Artboard {
     createdAt: string;
 }
 
+export interface ThemeColorPreset {
+    slug: string;
+    name: string;
+    color: string;
+}
+
+export interface ThemeFontFamily {
+    slug: string;
+    name: string;
+    fontFamily: string;
+}
+
+export interface ThemeFontSize {
+    slug: string;
+    name: string;
+    size: string;
+}
+
+export interface ThemeJson {
+    name: string;
+    slug: string;
+    settings: {
+        color: {
+            palette: ThemeColorPreset[];
+        };
+        typography: {
+            fontFamilies: ThemeFontFamily[];
+            fontSizes: ThemeFontSize[];
+        };
+        spacing: {
+            units: string[];
+            blockGap: string;
+        };
+        layout: {
+            contentSize: string;
+            wideSize: string;
+        };
+    };
+    styles: {
+        color: {
+            background: string;
+            text: string;
+        };
+        typography: {
+            fontFamily: string;
+            fontSize: string;
+            lineHeight: string;
+        };
+        elements: {
+            link: {
+                color: {
+                    text: string;
+                };
+            };
+            heading: {
+                typography: {
+                    fontFamily: string;
+                    fontWeight: string;
+                };
+            };
+        };
+    };
+}
+
 export interface CanvasState {
     canvas: {
         id: string;
@@ -22,12 +86,7 @@ export interface CanvasState {
         zoom: number;
     };
     artboards: Artboard[];
-    themeSettings: {
-        name: string;
-        slug: string;
-        colors: { slug: string; name: string; color: string }[];
-        fontFamilies: { slug: string; name: string; fontFamily: string }[];
-    };
+    themeJson: ThemeJson;
 }
 
 export interface CanvasActions {
@@ -37,7 +96,12 @@ export interface CanvasActions {
     removeArtboard: (id: string) => void;
     setArtboardContent: (id: string, blockContent: string) => void;
     setCanvasName: (name: string) => void;
-    setThemeSettings: (settings: Partial<CanvasState['themeSettings']>) => void;
+    updateThemeJson: (patch: DeepPartial<ThemeJson>) => void;
 }
 
 export type CanvasStore = CanvasState & CanvasActions;
+
+// Utility type for deep partial updates
+export type DeepPartial<T> = {
+    [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : T[P];
+};

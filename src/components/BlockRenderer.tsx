@@ -6,6 +6,10 @@ import {
 import { parse } from '@wordpress/blocks';
 import { useCanvasStore } from '../store/canvas-store';
 import { resolveTemplateParts } from '../utils/resolve-template-parts';
+import {
+    generateThemeCss,
+    themeJsonToEditorSettings,
+} from '../utils/theme-styles';
 
 import '@wordpress/components/build-style/style.css';
 import '@wordpress/block-editor/build-style/style.css';
@@ -21,11 +25,10 @@ interface BlockRendererProps {
 
 export function BlockRenderer({ content, type }: BlockRendererProps) {
     const artboards = useCanvasStore((s) => s.artboards);
+    const themeJson = useCanvasStore((s) => s.themeJson);
 
     const blocks = useMemo(() => {
         try {
-            // Only resolve template parts for templates (not for parts themselves,
-            // to avoid circular references)
             const resolved =
                 type === 'template'
                     ? resolveTemplateParts(content, artboards)
@@ -36,16 +39,21 @@ export function BlockRenderer({ content, type }: BlockRendererProps) {
         }
     }, [content, type, artboards]);
 
+    const editorSettings = useMemo(
+        () => themeJsonToEditorSettings(themeJson),
+        [themeJson]
+    );
+
+    const themeCss = useMemo(() => generateThemeCss(themeJson), [themeJson]);
+
     return (
         <BlockEditorProvider
             value={blocks}
             onChange={() => {}}
             onInput={() => {}}
-            settings={{
-                isPreviewMode: true,
-                __experimentalBlockPatterns: [],
-            } as Record<string, unknown>}
+            settings={editorSettings}
         >
+            <style>{themeCss}</style>
             <div className="block-renderer-content">
                 <BlockList />
             </div>

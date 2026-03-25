@@ -62,31 +62,142 @@ export const agentTools: Anthropic.Tool[] = [
         },
     },
     {
-        name: 'update_theme_settings',
-        description: 'Set theme-level settings like colors and fonts',
+        name: 'update_theme_json',
+        description:
+            'Update the theme.json design system. Accepts partial updates that are deep-merged into the existing theme.json. Use this to set the color palette, font families, font sizes, spacing, layout widths, and global styles. All artboards on the canvas will immediately reflect the changes.',
         input_schema: {
             type: 'object' as const,
             properties: {
-                name: { type: 'string', description: 'Theme name' },
-                colors: {
-                    type: 'array',
-                    items: {
-                        type: 'object',
-                        properties: {
-                            slug: { type: 'string' },
-                            name: { type: 'string' },
-                            color: { type: 'string' },
+                name: {
+                    type: 'string',
+                    description: 'Theme name',
+                },
+                settings: {
+                    type: 'object',
+                    description:
+                        'Theme settings (color palette, typography, spacing, layout)',
+                    properties: {
+                        color: {
+                            type: 'object',
+                            properties: {
+                                palette: {
+                                    type: 'array',
+                                    description:
+                                        'Color palette. Each entry: { slug, name, color }. Slugs like: primary, secondary, accent, background, foreground, muted.',
+                                    items: {
+                                        type: 'object',
+                                        properties: {
+                                            slug: { type: 'string' },
+                                            name: { type: 'string' },
+                                            color: {
+                                                type: 'string',
+                                                description: 'Hex color value',
+                                            },
+                                        },
+                                        required: ['slug', 'name', 'color'],
+                                    },
+                                },
+                            },
+                        },
+                        typography: {
+                            type: 'object',
+                            properties: {
+                                fontFamilies: {
+                                    type: 'array',
+                                    description:
+                                        'Font families. Each entry: { slug, name, fontFamily }. Use slugs: system, heading, monospace.',
+                                    items: {
+                                        type: 'object',
+                                        properties: {
+                                            slug: { type: 'string' },
+                                            name: { type: 'string' },
+                                            fontFamily: { type: 'string' },
+                                        },
+                                        required: [
+                                            'slug',
+                                            'name',
+                                            'fontFamily',
+                                        ],
+                                    },
+                                },
+                                fontSizes: {
+                                    type: 'array',
+                                    description:
+                                        'Font size presets. Each entry: { slug, name, size }. Use slugs: small, medium, large, x-large, xx-large.',
+                                    items: {
+                                        type: 'object',
+                                        properties: {
+                                            slug: { type: 'string' },
+                                            name: { type: 'string' },
+                                            size: { type: 'string' },
+                                        },
+                                        required: ['slug', 'name', 'size'],
+                                    },
+                                },
+                            },
+                        },
+                        spacing: {
+                            type: 'object',
+                            properties: {
+                                blockGap: { type: 'string' },
+                            },
+                        },
+                        layout: {
+                            type: 'object',
+                            properties: {
+                                contentSize: { type: 'string' },
+                                wideSize: { type: 'string' },
+                            },
                         },
                     },
                 },
-                fontFamilies: {
-                    type: 'array',
-                    items: {
-                        type: 'object',
-                        properties: {
-                            slug: { type: 'string' },
-                            name: { type: 'string' },
-                            fontFamily: { type: 'string' },
+                styles: {
+                    type: 'object',
+                    description:
+                        'Global styles (background, text color, default font, link color, heading font)',
+                    properties: {
+                        color: {
+                            type: 'object',
+                            properties: {
+                                background: { type: 'string' },
+                                text: { type: 'string' },
+                            },
+                        },
+                        typography: {
+                            type: 'object',
+                            properties: {
+                                fontFamily: { type: 'string' },
+                                fontSize: { type: 'string' },
+                                lineHeight: { type: 'string' },
+                            },
+                        },
+                        elements: {
+                            type: 'object',
+                            properties: {
+                                link: {
+                                    type: 'object',
+                                    properties: {
+                                        color: {
+                                            type: 'object',
+                                            properties: {
+                                                text: { type: 'string' },
+                                            },
+                                        },
+                                    },
+                                },
+                                heading: {
+                                    type: 'object',
+                                    properties: {
+                                        typography: {
+                                            type: 'object',
+                                            properties: {
+                                                fontFamily: { type: 'string' },
+                                                fontWeight: { type: 'string' },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
                         },
                     },
                 },
