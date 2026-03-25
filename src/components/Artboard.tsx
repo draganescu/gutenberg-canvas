@@ -72,7 +72,7 @@ export function Artboard({ artboard }: ArtboardProps) {
                 />
             </div>
             <div className="artboard-card">
-                <BlockRenderer content={artboard.blockContent} />
+                <BlockRenderer content={artboard.blockContent} type={artboard.type} />
             </div>
         </div>
     );
