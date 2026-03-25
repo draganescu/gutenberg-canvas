@@ -120,7 +120,7 @@ export function apiMiddleware(): Connect.NextHandleFunction {
             while (maxIterations-- > 0) {
                 const response = await client.messages.create({
                     model: 'claude-sonnet-4-20250514',
-                    max_tokens: 8192,
+                    max_tokens: 16384,
                     system: SYSTEM_PROMPT,
                     tools: agentTools,
                     messages,
@@ -142,7 +142,7 @@ export function apiMiddleware(): Connect.NextHandleFunction {
                     });
                 }
 
-                if (toolUseBlocks.length === 0 || response.stop_reason === 'end_turn') {
+                if (toolUseBlocks.length === 0) {
                     // No more tools, we're done
                     break;
                 }
