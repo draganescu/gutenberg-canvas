@@ -2,7 +2,7 @@
  * Paragraph Fixer Utility
  *
  * Fixes nested <p> tags inside WordPress paragraph blocks.
- * This handles malformed HTML that AI models sometimes generate.
+ * Handles malformed HTML that AI models sometimes generate.
  */
 
 function parseAttributes(attrString: string | undefined): Record<string, string> {
@@ -70,10 +70,6 @@ function serializeAttributes(attrs: Record<string, string>): string {
     return parts.length > 0 ? ' ' + parts.join(' ') : '';
 }
 
-/**
- * Fix nested <p> tags ONLY inside WordPress paragraph blocks.
- * Merges attributes from both tags: classes are combined, styles are merged.
- */
 export function fixNestedParagraphs(htmlContent: string): string {
     if (!htmlContent.includes('<!-- wp:paragraph')) {
         return htmlContent;
@@ -120,7 +116,7 @@ export function fixNestedParagraphs(htmlContent: string): string {
     );
 
     if (totalFixCount > 0) {
-        console.error(
+        console.log(
             `[BlockFixer] Fixed ${totalFixCount} nested <p> tag(s) in paragraph blocks`
         );
     }

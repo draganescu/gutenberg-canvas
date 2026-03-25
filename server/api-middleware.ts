@@ -3,7 +3,6 @@ import Anthropic from '@anthropic-ai/sdk';
 import { agentTools } from '../src/agent/tools';
 import { SYSTEM_PROMPT } from '../src/agent/system-prompt';
 import type { AgentRequest } from '../src/agent/agent';
-import { fixBlocksInTemplate } from './block-fixer/block-fixer';
 
 interface ArtboardSummary {
     id: string;
@@ -164,68 +163,26 @@ export function apiMiddleware(): Connect.NextHandleFunction {
                     switch (toolUse.name) {
                         case 'create_artboard': {
                             const artboardId = crypto.randomUUID();
-                            // Validate and fix block content before sending to client
-                            const rawContent = input.blockContent as string;
-                            const fixResult = await fixBlocksInTemplate(rawContent);
-                            if (fixResult.fixed) {
-                                console.error(
-                                    `[API] Block content fixed for "${input.label}" (${fixResult.issues.length} issue(s))`
-                                );
-                            }
-                            const fixedInput = {
-                                ...input,
-                                blockContent: fixResult.html,
-                                artboardId,
-                            };
-                            result = {
-                                success: true,
-                                artboardId,
-                                blockValidation: {
-                                    wasFixed: fixResult.fixed,
-                                    issueCount: fixResult.issues.length,
-                                    issues: fixResult.issues,
-                                },
-                            };
+                            result = { success: true, artboardId };
                             artboards.push({
                                 id: artboardId,
                                 label: input.label as string,
                                 type: input.type as string,
                                 slug: input.slug as string,
                             });
-                            // Send fixed tool call to client for execution
                             sendEvent('tool_call', {
                                 id: toolUse.id,
                                 name: toolUse.name,
-                                input: fixedInput,
+                                input: { ...input, artboardId },
                             });
                             break;
                         }
                         case 'update_artboard_content': {
-                            // Validate and fix block content before sending to client
-                            const rawUpdateContent = input.blockContent as string;
-                            const updateFixResult =
-                                await fixBlocksInTemplate(rawUpdateContent);
-                            if (updateFixResult.fixed) {
-                                console.error(
-                                    `[API] Block content fixed for update (${updateFixResult.issues.length} issue(s))`
-                                );
-                            }
-                            const fixedUpdateInput = {
-                                ...input,
-                                blockContent: updateFixResult.html,
-                            };
-                            result = {
-                                success: true,
-                                blockValidation: {
-                                    wasFixed: updateFixResult.fixed,
-                                    issueCount: updateFixResult.issues.length,
-                                    issues: updateFixResult.issues,
-                                },
-                            };
+                            result = { success: true };
                             sendEvent('tool_call', {
                                 id: toolUse.id,
                                 name: toolUse.name,
-                                input: fixedUpdateInput,
+                                input,
                             });
                             break;
                         }

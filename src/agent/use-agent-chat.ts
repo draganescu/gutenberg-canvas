@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef } from 'react';
 import { useCanvasStore } from '../store/canvas-store';
+import { fixBlockContent } from '../utils/block-fixer';
 import type { ChatMessage } from './agent';
 
 const API_KEY_STORAGE_KEY = 'gutenberg-canvas-api-key';
@@ -170,13 +171,21 @@ function executeToolCall(
             const pos = findNextPosition(store.artboards);
             const type = input.type as 'template' | 'template-part' | 'pattern';
             const width = type === 'template' ? 600 : 500;
+            // Validate and fix block content before adding to canvas
+            const rawContent = input.blockContent as string;
+            const fixResult = fixBlockContent(rawContent);
+            if (fixResult.fixed) {
+                console.log(
+                    `[Agent] Block content fixed for "${input.label}" (${fixResult.issues.length} issue(s))`
+                );
+            }
             const artboard = store.addArtboard({
                 label: input.label as string,
                 type,
                 slug: input.slug as string,
                 position: pos,
                 size: { width, height: 0 },
-                blockContent: input.blockContent as string,
+                blockContent: fixResult.html,
                 isNew: true,
                 createdBy: 'agent',
             });
@@ -196,9 +205,16 @@ function executeToolCall(
             break;
         }
         case 'update_artboard_content': {
+            const rawUpdateContent = input.blockContent as string;
+            const updateFixResult = fixBlockContent(rawUpdateContent);
+            if (updateFixResult.fixed) {
+                console.log(
+                    `[Agent] Block content fixed for update (${updateFixResult.issues.length} issue(s))`
+                );
+            }
             store.setArtboardContent(
                 input.artboardId as string,
-                input.blockContent as string
+                updateFixResult.html
             );
             break;
         }
