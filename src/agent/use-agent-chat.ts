@@ -180,6 +180,7 @@ function executeToolCall(
                 );
             }
             const artboard = store.addArtboard({
+                id: input.artboardId as string,
                 label: input.label as string,
                 type,
                 slug: input.slug as string,

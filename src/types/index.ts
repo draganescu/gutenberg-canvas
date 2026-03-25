@@ -32,7 +32,7 @@ export interface CanvasState {
 
 export interface CanvasActions {
     setViewport: (viewport: Partial<CanvasState['viewport']>) => void;
-    addArtboard: (artboard: Omit<Artboard, 'id' | 'createdAt'>) => Artboard;
+    addArtboard: (artboard: Omit<Artboard, 'id' | 'createdAt'> & { id?: string }) => Artboard;
     updateArtboard: (id: string, updates: Partial<Artboard>) => void;
     removeArtboard: (id: string) => void;
     setArtboardContent: (id: string, blockContent: string) => void;

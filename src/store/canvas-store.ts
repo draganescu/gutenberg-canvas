@@ -27,7 +27,7 @@ export const useCanvasStore = create<CanvasStore>((set) => ({
     addArtboard: (artboard) => {
         const newArtboard: Artboard = {
             ...artboard,
-            id: crypto.randomUUID(),
+            id: artboard.id || crypto.randomUUID(),
             createdAt: new Date().toISOString(),
         };
         set((state) => ({
