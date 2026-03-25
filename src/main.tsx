@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { registerCoreBlocks } from '@wordpress/block-library';
 import App from './App';
 import './styles/canvas.css';
+import './styles/chat.css';
 
 registerCoreBlocks();
 
